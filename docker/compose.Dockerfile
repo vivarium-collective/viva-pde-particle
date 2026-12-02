@@ -10,7 +10,7 @@
 # Smoldyn (OPTION_VCELL) built from external/Smoldyn, and this package. linux/amd64 only (the cluster's architecture
 # and pixi.lock's linux platform).
 #
-#   docker build -f docker/compose.Dockerfile -t viva-pde-particle-compose .
+#   docker build -f docker/compose.Dockerfile --build-arg REVISION="$(git rev-parse HEAD)" -t viva-pde-particle-compose .
 #   docker run --rm viva-pde-particle-compose smoke
 ARG PIXI_VERSION=0.68.1
 
@@ -26,6 +26,10 @@ RUN pixi install --frozen -e compose \
     && rm -rf build ~/.cache/rattler ~/.cache/pip
 
 FROM debian:bookworm-slim AS runtime
+ARG REVISION=unknown
+# compose-api and vivarium-workbench trust an image found by its sha-<commit> tag only when this label, inside the
+# image's digest, is that commit.
+LABEL org.opencontainers.image.revision="${REVISION}"
 COPY --from=build /app /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 WORKDIR /app
