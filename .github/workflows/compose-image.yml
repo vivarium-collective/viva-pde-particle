@@ -32,9 +32,11 @@ on:
       - external/Smoldyn
       - viva_pde_particle/**
 
+# A pull request's newer push replaces its older run. A dispatch is grouped by its commit, so dispatches of different
+# commits never queue behind one another: GitHub cancels a run that waits in a group when a newer one joins it.
 concurrency:
-  group: compose-image-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a dispatched commit's build is never cancelled by the next one
+  group: compose-image-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
