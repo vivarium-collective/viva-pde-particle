@@ -20,9 +20,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY . .
+# shell-hook --no-install: pixi.lock has PyPI's smoldyn 2.76 (viva-smoldyn depends on smoldyn), whose only extension is
+# for CPython 3.10. build-smoldyn replaces it with the virtualcell fork's build from external/Smoldyn, and a shell-hook
+# that installs would put PyPI's back (pixi syncs this environment, which has an editable path dependency, in full).
 RUN pixi install --frozen -e compose \
     && pixi run --frozen -e compose build-smoldyn \
-    && pixi shell-hook --frozen -e compose > /app/docker/shell-hook.sh \
+    && pixi shell-hook --frozen --no-install -e compose > /app/docker/shell-hook.sh \
     && rm -rf build ~/.cache/rattler ~/.cache/pip
 
 FROM debian:bookworm-slim AS runtime
