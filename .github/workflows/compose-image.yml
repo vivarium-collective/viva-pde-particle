@@ -34,7 +34,7 @@ on:
 
 concurrency:
   group: compose-image-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a dispatched commit's build is never cancelled by the next one
 
 permissions:
   contents: read
@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   build-test-push:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # not -latest (now 26.04): apptainer 1.3.6 needs libfuse3-3, which 26.04 does not have
     timeout-minutes: 120
     steps:
       - name: Free disk space (the image is several GB)
