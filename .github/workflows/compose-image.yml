@@ -5,7 +5,13 @@
 #   1. docker: `smoke` runs a small ensemble document (co-simulation trials) and checks its results;
 #   2. apptainer: the exact compose-api job contract, with a read-only image and a bound /experiment:
 #        apptainer run --compat --bind exp:/experiment image.sif run /experiment/experiment.omex -o /experiment/output -n 1
-# and pushes ghcr.io/<owner>/viva-pde-particle-compose:{sha-<short>,latest}.
+# On main it pushes ghcr.io/<owner>/viva-pde-particle-compose:{sha-<short>,sha-<commit>,latest}. A manual run
+# (workflow_dispatch, any branch) pushes {sha-<short>,sha-<commit>} only: that is how vivarium-workbench's "Commit and
+# build" builds a branch's commit, then finds the image by its full-commit tag and checks the image's
+# org.opencontainers.image.revision label against the commit. A pull request builds and tests, and pushes nothing.
+# Every pushed image gets signed build provenance (actions/attest: SLSA provenance, signed through Sigstore and kept by
+# GitHub's attestations API): with compose-api's user versions (proposed, not in a release yet), it is what lets
+# compose-api take a version of this environment from someone who is not an administrator.
 name: Compose image
 
 on:
@@ -26,17 +32,21 @@ on:
       - external/Smoldyn
       - viva_pde_particle/**
 
+# A pull request's newer push replaces its older run. A dispatch is grouped by its commit, so dispatches of different
+# commits never queue behind one another: GitHub cancels a run that waits in a group when a newer one joins it.
 concurrency:
-  group: compose-image-${{ github.ref }}
-  cancel-in-progress: true
+  group: compose-image-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
   packages: write
+  id-token: write      # the OIDC token Sigstore issues the attestation's signing certificate for
+  attestations: write  # to keep the attestation in GitHub's attestations API
 
 jobs:
   build-test-push:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # not -latest (now 26.04): apptainer 1.3.6 needs libfuse3-3, which 26.04 does not have
     timeout-minutes: 120
     steps:
       - name: Free disk space (the image is several GB)
@@ -57,11 +67,26 @@ jobs:
       - name: Image name
         id: img
         run: |
-          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/viva-pde-particle-compose" >> "$GITHUB_OUTPUT"
-          echo "sha=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          {
+            echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/viva-pde-particle-compose"
+            echo "sha=sha-${GITHUB_SHA::7}"
+            echo "commit_tag=sha-${GITHUB_SHA}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Build (linux/amd64)
-        run: docker build -f docker/compose.Dockerfile -t "${{ steps.img.outputs.name }}:${{ steps.img.outputs.sha }}" .
+        run: |
+          docker build -f docker/compose.Dockerfile --build-arg REVISION="$GITHUB_SHA" \
+            -t "${{ steps.img.outputs.name }}:${{ steps.img.outputs.sha }}" \
+            -t "${{ steps.img.outputs.name }}:${{ steps.img.outputs.commit_tag }}" .
+
+      # The image names the commit it was built from (compose.Dockerfile's LABEL, from REVISION). Clients find an image
+      # by its sha-<commit> tag, which can be moved, and trust it only when this label, inside the digest, agrees.
+      - name: The image names its commit
+        run: |
+          IMG="${{ steps.img.outputs.name }}:${{ steps.img.outputs.commit_tag }}"
+          rev=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMG")
+          test "$rev" = "$GITHUB_SHA" || { echo "revision label is '$rev', not $GITHUB_SHA"; exit 1; }
+          echo "org.opencontainers.image.revision = $rev"
 
       - name: Smoke test (docker)
         run: docker run --rm "${{ steps.img.outputs.name }}:${{ steps.img.outputs.sha }}" smoke
@@ -90,20 +115,40 @@ jobs:
           rm -f image.sif
 
       - name: Log in to GHCR
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push
-        if: github.ref == 'refs/heads/main'
+      - name: Push and record the digest
+        id: push
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: |
+          set -euo pipefail
           IMG="${{ steps.img.outputs.name }}"
-          docker tag "$IMG:${{ steps.img.outputs.sha }}" "$IMG:latest"
           docker push "$IMG:${{ steps.img.outputs.sha }}"
-          docker push "$IMG:latest"
+          docker push "$IMG:${{ steps.img.outputs.commit_tag }}"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            docker tag "$IMG:${{ steps.img.outputs.sha }}" "$IMG:latest"
+            docker push "$IMG:latest"
+          fi
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMG:${{ steps.img.outputs.commit_tag }}")
+          {
+            echo "### viva-pde-particle-compose image"
+            echo "Commit \`$GITHUB_SHA\` (\`$GITHUB_REF_NAME\`). Register by digest: \`$digest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=image digest::$digest"
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"  # sha256:<hex>, what the attestation's subject is
+
+      # Its name without a tag and its digest: the subject compose-api checks the provenance against.
+      - name: Attest the image's build provenance
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ steps.img.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
 
       - name: Make the package public (org-owned; best effort)
         if: github.ref == 'refs/heads/main'
