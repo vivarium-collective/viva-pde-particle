@@ -39,6 +39,17 @@
     var k = _vk(v);
     return '<span class="ag-badge" style="background:' + k.bg + ";color:" + k.bd + '">' + k.mk + " " + _esc(v || "unassessed") + "</span>";
   }
+  // A short, human headline for a finding: the proposition itself when it is
+  // already concise, otherwise its first sentence/clause (up to the first em-dash,
+  // sentence end, or colon). Returns {head, body}: body holds the full proposition
+  // to tuck behind a "Full finding" expander, and is empty when the finding is short.
+  function _findingHeadline(prop) {
+    prop = String(prop == null ? "" : prop).trim();
+    if (prop.length <= 120) return { head: prop, body: "" };
+    var m = prop.match(/^([\s\S]{24,150}?)(\s[—–-]\s|[.?!]\s|:\s)/);
+    var head = (m ? m[1] : prop.slice(0, 117)).trim().replace(/[\s—–:;,.]+$/, "");
+    return { head: head, body: prop };
+  }
   // Escape a value for embedding inside a single-quoted inline JS string.
   function _js(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
   // One click toggles a narrative point's evidence-refs list (bound once).
@@ -57,11 +68,21 @@
     if (document.getElementById("ag-style")) return;
     var css =
       ".inv-narrative-mount,.inv-claims-mount{font-size:0.92em}"
-      + ".ag-unit{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #f1f5f9}"
+      + ".ag-unit{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #f1f5f9}"
       + ".ag-unit:first-child{border-top:none}"
+      + ".ag-lens-bar{margin:0 0 12px;font-size:0.9em;color:#475569;display:flex;gap:7px;align-items:center;flex-wrap:wrap}"
+      + ".ag-lens-sel{font:inherit;font-size:0.95em;padding:3px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;max-width:100%;color:#1e293b;cursor:pointer}"
       + ".ag-ord{color:#94a3b8;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right;padding-top:2px}"
       + ".ag-body{flex:1}.ag-prop{line-height:1.45}"
-      + ".ag-meta{margin-top:4px;color:#94a3b8;font-size:0.82em}"
+      + ".ag-head{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}"
+      + ".ag-headline{font-weight:650;color:#1e293b;font-size:1.02em;line-height:1.3}"
+      + ".ag-detail{margin:2px 0 1px}"
+      + ".ag-detail-sum{cursor:pointer;color:#2563eb;font-size:0.85em;font-weight:600;list-style:none;user-select:none}"
+      + ".ag-detail-sum::-webkit-details-marker{display:none}"
+      + '.ag-detail-sum::before{content:"\\25B8 "}'
+      + '.ag-detail[open] .ag-detail-sum::before{content:"\\25BE "}'
+      + ".ag-detail .ag-prop{margin-top:6px;color:#475569;line-height:1.5}"
+      + ".ag-meta{margin-top:2px;color:#94a3b8;font-size:0.82em}"
       + ".ag-meta a.ag-link,.ag-ev-toggle{color:#2563eb;text-decoration:none;cursor:pointer;white-space:nowrap}"
       + ".ag-meta a.ag-link:hover,.ag-ev-toggle:hover{text-decoration:underline}"
       + ".ag-sep{color:#cbd5e1;margin:0 7px}"
@@ -90,6 +111,12 @@
       + ".ag-gate-crit{color:#475569;font-size:0.88em;margin:5px 0 0}"
       + ".ag-gate-mem{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:0.82em;color:#64748b}"
       + ".ag-mini{font-weight:700;margin-left:3px}"
+      + ".ag-audit{margin-top:16px;border-top:1px solid #eef2f7;padding-top:10px}"
+      + ".ag-audit>summary{cursor:pointer;font-weight:600;color:#64748b;font-size:0.9em;list-style:none;user-select:none}"
+      + ".ag-audit>summary::-webkit-details-marker{display:none}"
+      + ".ag-audit>summary::before{content:'\\25b8 ';color:#94a3b8}"
+      + ".ag-audit[open]>summary::before{content:'\\25be '}"
+      + ".ag-audit-hint{font-weight:400;color:#94a3b8;font-size:0.92em}"
       + ".ag-dgroup{margin-top:14px}.ag-dgroup h5{margin:0 0 6px;font-size:0.9em;color:#334155}"
       + ".ag-dcall{border-left:3px solid #cbd5e1;padding:6px 12px;margin:5px 0;background:#f8fafc;border-radius:0 7px 7px 0}"
       + ".ag-dc-narrative_gap{border-left-color:#f59e0b;background:#fffbeb}"
@@ -121,10 +148,9 @@
     return rel;
   }
 
-  function _renderNarrative(host, data) {
-    var claims = (data && data.claims) || {}, nar = (data && data.narrative) || {}, units = nar.units || [], gaps = (data && data.gaps) || [];
-    if (!units.length) { host.innerHTML = '<div class="ag-empty">No narrative derived yet.</div>'; return; }
-    var gapBy = {}; gaps.forEach(function (g) { gapBy[g.from + "|" + g.to] = g; });
+  // Render the ordered narrative units (one reading). Pulled out so a question
+  // lens can re-render a filtered subset without refetching.
+  function _narrUnitsHtml(units, claims, gapBy) {
     var out = "";
     units.forEach(function (u, i) {
       var c = claims[u.claim_id] || {}, prop = u.proposition || c.proposition || u.claim_id;
@@ -155,9 +181,19 @@
           + '<a href="#" class="ag-link" title="Open the study behind this point" onclick="' + openJs + '">open study ↗</a>'
           + ' <a href="#" class="ag-link" title="Jump to this study’s figures" onclick="' + figJs + '">figures ↗</a>'
         : "";
+      // Human-readable: a short headline + the verdict badge up front, the dense
+      // proposition tucked behind a "Full finding" expander (only when it is long).
+      var hd = _findingHeadline(prop);
+      var detail = hd.body
+        ? '<details class="ag-detail"><summary class="ag-detail-sum">Full finding</summary>'
+          + '<div class="ag-prop">' + _esc(hd.body) + "</div></details>"
+        : "";
       out += '<div class="ag-unit"><div class="ag-ord">' + (i + 1) + "</div>"
-        + '<div class="ag-body"><div class="ag-prop">' + _esc(prop) + "</div>"
-        + '<div class="ag-meta">' + _badge(u.verdict || c.verdict) + " &nbsp; " + toggle + scope + links + "</div>"
+        + '<div class="ag-body">'
+        + '<div class="ag-head">' + _badge(u.verdict || c.verdict)
+        + '<span class="ag-headline">' + _esc(hd.head) + "</span></div>"
+        + detail
+        + '<div class="ag-meta">' + toggle + scope + links + "</div>"
         + evList + "</div></div>";
       if (i + 1 < units.length) {
         var g = gapBy[u.claim_id + "|" + units[i + 1].claim_id];
@@ -165,10 +201,45 @@
           + " — " + _esc(g.missing_evidence || "no supporting link") + "</div>";
       }
     });
+    return out;
+  }
+
+  function _renderNarrative(host, data) {
+    var claims = (data && data.claims) || {}, nar = (data && data.narrative) || {}, units = nar.units || [], gaps = (data && data.gaps) || [];
+    if (!units.length) { host.innerHTML = '<div class="ag-empty">No narrative derived yet.</div>'; return; }
+    var gapBy = {}; gaps.forEach(function (g) { gapBy[g.from + "|" + g.to] = g; });
+    var lenses = (data && data.narrative_questions) || [];
+
+    // Question lens bar (RFC-0005 §5): authored questions re-scope the reading to
+    // the claims that answer them. "All findings" shows the whole narrative.
+    var bar = lenses.length
+      ? '<div class="ag-lens-bar">Reading for: <select class="ag-lens-sel" title="Scope the narrative to one question">'
+        + '<option value="">All findings</option>'
+        + lenses.map(function (l, i) { return '<option value="' + i + '">' + _esc(l.question) + "</option>"; }).join("")
+        + "</select></div>"
+      : "";
+    // Investigation-wide limitations + open questions sit below the (lens-scoped) units.
     var lim = (nar.limitations || []), oq = (nar.open_questions || []);
-    if (lim.length) out += '<div class="ag-sec"><h5>Limitations</h5><ul class="ag-list">' + lim.map(function (l) { return "<li>" + _esc(l) + "</li>"; }).join("") + "</ul></div>";
-    if (oq.length) out += '<div class="ag-sec"><h5>Open questions</h5><ul class="ag-list">' + oq.map(function (q) { return "<li>" + _esc(q.proposition || q.claim_id) + "</li>"; }).join("") + "</ul></div>";
-    host.innerHTML = out;
+    var extra = "";
+    if (lim.length) extra += '<div class="ag-sec"><h5>Limitations</h5><ul class="ag-list">' + lim.map(function (l) { return "<li>" + _esc(l) + "</li>"; }).join("") + "</ul></div>";
+    if (oq.length) extra += '<div class="ag-sec"><h5>Open questions</h5><ul class="ag-list">' + oq.map(function (q) { return "<li>" + _esc(q.proposition || q.claim_id) + "</li>"; }).join("") + "</ul></div>";
+
+    host.innerHTML = bar + '<div class="ag-units"></div>' + extra;
+    var uHost = host.querySelector(".ag-units");
+    function paint(focusSet) {
+      var shown = focusSet ? units.filter(function (u) { return focusSet[u.claim_id]; }) : units;
+      uHost.innerHTML = shown.length ? _narrUnitsHtml(shown, claims, gapBy)
+        : '<div class="ag-empty">No findings for this question.</div>';
+    }
+    paint(null);
+    if (lenses.length) {
+      var sel = host.querySelector(".ag-lens-sel");
+      sel.onchange = function () {
+        if (this.value === "") { paint(null); return; }
+        var focus = {}; (lenses[this.value].focus || []).forEach(function (c) { focus[c] = 1; });
+        paint(focus);
+      };
+    }
   }
 
   function _renderClaims(host, data) {
@@ -216,25 +287,31 @@
   }
 
   function _renderDecisions(host, data) {
-    // authored decisions keep their interactive cockpit above; surface the derived items here.
+    // authored decisions keep their interactive cockpit above; surface the derived
+    // items here as a COLLAPSED "background audit" — they are computed inputs to the
+    // "what to do next" ranking (largely duplicating it) and carry no action of
+    // their own, so they are reference-only, tucked away by default.
     var calls = ((data && data.decisions) || []).filter(function (c) { return c.kind !== "decision"; });
     if (!calls.length) { host.innerHTML = '<div class="ag-dec-empty" hidden></div>'; return; }
     var groups = {
-      narrative_gap: { label: "Narrative gaps — unsupported transitions", items: [] },
-      divergence: { label: "Verdict divergences — authored vs. coded roll-up", items: [] },
-      open_question: { label: "Open questions — unassessed / inconclusive claims", items: [] }
+      narrative_gap: { label: "Narrative gaps \u2014 unsupported transitions", items: [] },
+      divergence: { label: "Verdict divergences \u2014 authored vs. coded roll-up", items: [] },
+      open_question: { label: "Open questions \u2014 unassessed / inconclusive claims", items: [] }
     };
     calls.forEach(function (c) { if (groups[c.kind]) groups[c.kind].items.push(c); });
-    var out = '<div class="ag-sec-lead" style="margin-top:18px">Derived open items — surfaced from the argument graph and the narrative audit.</div>';
+    var total = calls.length;
+    var out = '<details class="ag-audit"><summary>Background audit \u2014 ' + total
+      + ' derived item' + (total === 1 ? '' : 's') + ' <span class="ag-audit-hint">(reference only; computed from the argument graph + narrative audit)</span></summary>';
     Object.keys(groups).forEach(function (k) {
       var g = groups[k]; if (!g.items.length) return;
       out += '<div class="ag-dgroup"><h5>' + _esc(g.label) + " (" + g.items.length + ")</h5>";
       g.items.forEach(function (c) {
         out += '<div class="ag-dcall ag-dc-' + k + '"><div class="ag-dc-title">' + _esc(c.title) + "</div>"
-          + '<div class="ag-dc-act">→ ' + _esc(c.action) + "</div></div>";
+          + '<div class="ag-dc-act">\u2192 ' + _esc(c.action) + "</div></div>";
       });
       out += "</div>";
     });
+    out += "</details>";
     host.innerHTML = out;
   }
 
@@ -317,7 +394,14 @@
       + ".disc-det>summary{cursor:pointer;color:#2563eb;font-size:0.84em;padding:3px 0;list-style:none;user-select:none}"
       + ".disc-det>summary::-webkit-details-marker{display:none}"
       + ".disc-det>summary::before{content:'\\25b8 ';color:#94a3b8}"
-      + ".disc-det[open]>summary::before{content:'\\25be '}";
+      + ".disc-det[open]>summary::before{content:'\\25be '}"
+      // In-tab action buttons (▶ Run / + Add study) on the recommended-steps rows.
+      + ".disc-act-btn{font-size:0.78em;font-weight:600;padding:2px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;border:1px solid transparent}"
+      + ".disc-run{background:#16a34a;color:#fff;border-color:#16a34a}"
+      + ".disc-run:hover{background:#15803d}"
+      + ".disc-add{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}"
+      + ".disc-add:hover{background:#dbeafe}"
+      + ".disc-tgt{line-height:1.9}";
     var el = document.createElement("style"); el.id = "disc-style"; el.textContent = css;
     document.head.appendChild(el);
   }
@@ -345,71 +429,80 @@
     var plan = d.execution_plan || [];
     var sugg = (d.suggestions || []).filter(function (s) { return s.status === "awaiting_expert"; });
 
+    // Live only — resolving/running writes to disk; a published snapshot has no
+    // backend, so the in-tab actions below are hidden there (the list still reads).
+    var isSnap = (window.__DASH_CONFIG__ || {}).mode === "snapshot";
+    // Join a target study name to its live status + verdict via the index
+    // walkthrough.js publishes when it renders the Decisions tab (same tab, built
+    // together). Falls back to the plain name before the index exists.
+    function _tgtHtml(name) {
+      if (name && typeof window._decStudyRefHtml === "function") {
+        var h = window._decStudyRefHtml(name);
+        if (h) return h;
+      }
+      return _esc(name);
+    }
+    // The in-tab action for a recommended step: ▶ Run a ready study's baseline
+    // (action "test"), or + Add a follow-up study (action "branch"). Both reuse
+    // the existing global handlers + POST endpoints — no new backend.
+    function _actBtn(action, tgt) {
+      if (isSnap || !tgt) return "";
+      if (action === "test" && typeof window._vivRunStudyFromRow === "function")
+        return '<button type="button" class="disc-act-btn disc-run" title="run this study’s baseline now" onclick="_vivRunStudyFromRow(event,\'' + _esc(tgt) + '\')">▶ Run</button>';
+      if (action === "branch" && typeof window._openDagFollowupsPopover === "function")
+        return '<button type="button" class="disc-act-btn disc-add" title="seed a follow-up study from this study" onclick="event.stopPropagation();_openDagFollowupsPopover(\'' + _esc(tgt) + '\',this)">+ Add study</button>';
+      return "";
+    }
     // The suggestions list carries the real signal when the value-ranking is
     // flat — each suggestion has a distinct rationale. Shared by both branches.
     function _pushSuggestions(heading, limit, needsLen) {
       if (!sugg.length) return;
       H.push('<div class="disc-sub">' + heading + '</div><ul class="ag-list">');
       sugg.slice(0, limit).forEach(function (s) {
-        H.push("<li>on <b>" + _esc(s.parent) + "</b>: " + _esc(String(s.needs || "").slice(0, needsLen)) + "</li>");
+        var on = s.parent ? ("on " + _tgtHtml(s.parent) + ": ") : "";
+        var add = s.parent ? (" " + _actBtn("branch", s.parent)) : "";
+        H.push("<li>" + on + _esc(String(s.needs || "").slice(0, needsLen)) + add + "</li>");
       });
       H.push("</ul>");
     }
 
-    // Degeneracy guard: when every opportunity scores the same, the
-    // "value-ranked" table ranks nothing (no argument-graph edges → downstream
-    // impact is 0 for all; the engine itself flags `argument_disconnected`).
-    // Presenting identical scores as a ranking — and repeating the same study
-    // list across "Most valuable" and "Decide" — is noise, so summarize instead.
-    var _sc = opps.map(function (o) { return Number(o.score); })
-                  .filter(function (x) { return isFinite(x); });
+    // One ranked "Recommended next steps" list — merges the old three blocks
+    // (Most valuable / Decide / Suggested) into a single actionable table. Rows
+    // come from the execution plan (they carry run commands + consequence); the
+    // score is looked up from the opportunity ranking by target. When every score
+    // ties, the ranking is meaningless, so we SAY so rather than imply a priority.
+    var _sc = opps.map(function (o) { return Number(o.score); }).filter(function (x) { return isFinite(x); });
     var _hasVariance = _sc.length > 1 && (Math.max.apply(null, _sc) - Math.min.apply(null, _sc) > 1e-9);
     var degenerate = opps.length > 1 && !_hasVariance;
-
-    if (degenerate) {
-      _pushSuggestions("Suggested next studies", 8, 180);   // lead with the real signal
-      var n = opps.length;
-      H.push('<div class="disc-note">ⓘ No priority ranking yet — '
-        + n + " " + (n === 1 ? "study is" : "studies are")
-        + " ready to re-test, but none outranks another: the argument graph has no "
-        + "epistemic edges, so downstream impact is 0 for all. Add relations "
-        + "(<code>discover relate</code> or the investigation graph) to get a real ranking.</div>");
-      // Ready studies + run commands behind a disclosure — merges the old
-      // redundant "Most valuable" + "Decide" tables into one actionable list.
-      var rows = (plan && plan.length) ? plan : opps;
-      if (rows.length) {
-        H.push('<details class="disc-det"><summary>show ' + rows.length + " ready "
-          + (rows.length === 1 ? "study" : "studies") + "</summary>");
-        H.push('<table class="disc-tbl"><thead><tr><th>study</th><th>run</th></tr></thead><tbody>');
-        rows.slice(0, 20).forEach(function (p) {
-          var cmd = p.command ? '<span class="disc-cmd">' + _esc(p.command) + "</span>" : "—";
-          H.push("<tr><td>" + _esc(_strip(p.source || p.target || p.action)) + "</td><td>" + cmd + "</td></tr>");
-        });
-        H.push("</tbody></table></details>");
+    var scoreByTarget = {};
+    opps.forEach(function (o) { scoreByTarget[_strip(o.source)] = o.score; });
+    var rows = (plan && plan.length) ? plan.slice() : opps.slice();
+    if (rows.length) {
+      H.push('<div class="disc-sub">Recommended next steps</div>');
+      if (degenerate) {
+        H.push('<div class="disc-note">\u24d8 No priority ranking yet \u2014 ' + opps.length
+          + ' studies are ready to re-test but none outranks another: the argument graph has no '
+          + 'epistemic edges, so downstream impact is 0 for all. Add relations '
+          + '(<code>discover relate</code> or the investigation graph) for a real ranking.</div>');
       }
-    } else {
-      if (opps.length) {
-        H.push('<div class="disc-sub">Most valuable to investigate</div>');
-        H.push('<table class="disc-tbl"><thead><tr><th>score</th><th>action</th><th>target</th></tr></thead><tbody>');
-        opps.slice(0, 8).forEach(function (o) {
-          H.push('<tr><td class="sc">' + _esc(_num(o.score)) + "</td><td>" + _esc(o.action)
-            + "</td><td>" + _esc(_strip(o.source)) + "</td></tr>");
-        });
-        H.push("</tbody></table>");
-      }
-      if (plan && plan.length) {
-        H.push('<div class="disc-sub">Decide — the next action &amp; how it runs (gated)</div>');
-        H.push('<table class="disc-tbl"><thead><tr><th>action</th><th>target</th><th>consequence</th><th>command</th></tr></thead><tbody>');
-        plan.slice(0, 8).forEach(function (p) {
-          var cons = String(p.consequence || "").replace(/[^a-z]/g, "");
-          H.push("<tr><td>" + _esc(p.action) + "</td><td>" + _esc(_strip(p.source))
-            + '</td><td><span class="disc-cons ' + cons + '">' + _esc(p.consequence) + "</span></td><td>"
-            + (p.command ? '<span class="disc-cmd">' + _esc(p.command) + "</span>" : "—") + "</td></tr>");
-        });
-        H.push("</tbody></table>");
-      }
-      _pushSuggestions("Suggested studies (awaiting expert input)", 6, 130);
+      H.push('<table class="disc-tbl"><thead><tr><th>score</th><th>action</th><th>target</th><th>do</th></tr></thead><tbody>');
+      rows.slice(0, 12).forEach(function (p) {
+        var tgt = _strip(p.source || p.target || p.action);
+        var sc = (p.score != null) ? p.score : scoreByTarget[tgt];
+        var cons = String(p.consequence || "").replace(/[^a-z]/g, "");
+        var consHtml = p.consequence ? ' <span class="disc-cons ' + cons + '">' + _esc(p.consequence) + "</span>" : "";
+        // Prefer a real in-tab action button over the copy-paste command string;
+        // keep the command as the button's tooltip (or show it when no action fits).
+        var act = _actBtn(p.action, tgt);
+        var doCell = act
+          ? (p.command ? act.replace('title="', 'title="' + _esc(p.command) + ' \u2014 ') : act)
+          : (p.command ? '<span class="disc-cmd">' + _esc(p.command) + "</span>" : "\u2014");
+        H.push('<tr><td class="sc">' + (sc != null ? _esc(_num(sc)) : "\u00b7") + "</td><td>" + _esc(p.action) + consHtml
+          + '</td><td class="disc-tgt">' + _tgtHtml(tgt) + "</td><td>" + doCell + "</td></tr>");
+      });
+      H.push("</tbody></table>");
     }
+    _pushSuggestions("Suggested next studies (awaiting expert input)", 8, 150);
     H.push("</div>");
     host.innerHTML = H.join("");
   }
