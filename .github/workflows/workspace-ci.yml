@@ -8,7 +8,7 @@
 # re-scaffolding, or by copying the current source from
 #   vivarium-collective/viva-template/template/.github/workflows/<template>
 # template: workspace-ci.yml.j2
-# sha256: b161126702d5df7175170182def375349ab474a3c88429dcda2b8846a318b560
+# sha256: 52ead54beab61f232c36ba4c7854c5331f1a829cf39a08299ba412887e73ee12
 # <<< viva-template-provenance <<<
 
 name: workspace-ci
@@ -156,10 +156,11 @@ jobs:
           # This is the single BLOCKING README check: it fails until the workbench
           # link exists, so no workspace ships without it. Refresh with:
           #   vivarium-workbench gen-readme --workspace .
-          # Accepts either the per-repo gh-pages subpath form OR the hub form a
-          # hub-mode workspace (VIVARIUM_WORKBENCH_PUBLIC=hub) publishes:
-          # vivaworkbench.org/?ws=<repo> and the <repo>.vivaworkbench.org bundle.
-          if grep -qiE 'github\.io/.+/(workbench|dashboard)/|vivaworkbench\.org/\?ws=|[a-z0-9-]+\.vivaworkbench\.org' README.md; then
+          # Accepts the per-repo gh-pages subpath form OR any vivaworkbench.org
+          # link: the shared-shell entry (vivaworkbench.org/app/?data=... for a
+          # subpath repo, vivaworkbench.org/?ws=<repo> for a hub repo) and the
+          # <repo>.vivaworkbench.org hub bundle all count as a published link.
+          if grep -qiE 'github\.io/.+/(workbench|dashboard)/|vivaworkbench\.org' README.md; then
             echo "read-only workbench link present."
           else
             echo "::error title=Missing read-only workbench link::README has no published read-only workbench link. Run 'vivarium-workbench gen-readme --workspace .' (after the GitHub remote is linked) and commit the result."
