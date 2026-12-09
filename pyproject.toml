@@ -31,8 +31,11 @@ dependencies = [
     # The canonical FEniCSx wrapper — FenicsxReactionDiffusion reuses its
     # FenicsxReactionDiffusionProcess. viva_fenics keeps dolfinx lazy, so importing it
     # works in the light uv env (dolfinx itself is conda-only, via pixi); engine tests
-    # run under pixi.
-    "viva-fenics",
+    # run under pixi. The marker keeps the 3.11 resolution (workspace-ci, publish
+    # workflows explore the whole >=3.11 range) satisfiable: viva-fenics requires
+    # Python >=3.12, so without it uv fails with "No solution found" on the <3.12 split.
+    # CI runs on 3.12, so viva-fenics is always installed where it is used.
+    "viva-fenics; python_version >= '3.12'",
 ]
 
 [project.optional-dependencies]
