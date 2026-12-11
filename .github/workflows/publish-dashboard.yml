@@ -8,7 +8,7 @@
 # re-scaffolding, or by copying the current source from
 #   vivarium-collective/viva-template/template/.github/workflows/<template>
 # template: publish-dashboard.yml
-# sha256: c7eec2785c0e2cc84b559ecc13762e7df14263837611d6aec915ca1f2f25d70d
+# sha256: c6bc57e437000194a5ac4d6799d3f548bca35bc810ff0424b85063df84a48ab6
 # <<< viva-template-provenance <<<
 
 name: Publish read-only workbench
@@ -242,6 +242,22 @@ jobs:
               echo "published read-only workbench to gh-pages:workbench/"
             fi
           fi
+
+      - name: Notify the hub to refresh the directory
+        # Fire-and-forget repository_dispatch so the vivaworkbench.org directory
+        # rebuilds (build_registry) right after a publish instead of waiting for
+        # its 3-hourly crawl. Latency win only — NOT load-bearing: the scheduled
+        # crawl still covers pickup. Needs an org-level secret
+        # VIVAWORKBENCH_DISPATCH_TOKEN (fine-grained PAT / GitHub App token with
+        # contents:write on vivaworkbench); absent, this is a harmless no-op.
+        if: success()
+        continue-on-error: true
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: Bearer ${{ secrets.VIVAWORKBENCH_DISPATCH_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/vivarium-collective/vivaworkbench/dispatches \
+            -d '{"event_type":"publish"}' || echo "hub dispatch skipped (no token / transient)"
 
       # The README's workbench link + badges are kept fresh by `vivarium-workbench
       # gen-readme` (run in development, checked by workspace-ci) — no separate
