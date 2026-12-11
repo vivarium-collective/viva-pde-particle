@@ -8,7 +8,7 @@
 # re-scaffolding, or by copying the current source from
 #   vivarium-collective/viva-template/template/.github/workflows/<template>
 # template: publish-dashboard.yml
-# sha256: 79ce17545d0cd4721f2d44af1b944bc93c8c51fb6445c89201928f727e8eeeae
+# sha256: c7eec2785c0e2cc84b559ecc13762e7df14263837611d6aec915ca1f2f25d70d
 # <<< viva-template-provenance <<<
 
 name: Publish read-only workbench
@@ -52,6 +52,13 @@ on:
       - 'workspace/**'
       - 'scripts/publish_dashboard.sh'
       - '.github/workflows/publish-dashboard.yml'
+      # Dependency / config changes alter the published bundle too (enabled
+      # plugins, the pinned workbench that bakes them, locked versions), so
+      # republish on these as well — otherwise they need a manual
+      # `gh workflow run publish-dashboard.yml` to take effect.
+      - 'workspace.yaml'
+      - 'pyproject.toml'
+      - 'uv.lock'
   workflow_dispatch:
 
 concurrency:
