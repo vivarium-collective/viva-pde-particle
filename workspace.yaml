@@ -1,5 +1,6 @@
 schema_version: 2
 name: pde-particle
+avatar: assets/avatar.svg  # rail icon in the workbench
 created: "2026-10-03"
 plugin_version: 0.4.16
 package_path: viva_pde_particle
