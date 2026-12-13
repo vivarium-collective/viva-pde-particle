@@ -22,6 +22,10 @@
 <header class="study-header">
   
   <div class="study-head-bar">
+    
+    <button type="button" id="study-back-embed" class="btn-mini" title="Back to all studies"
+            aria-label="Back to all studies"
+            style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; Back</button>
     <span id="study-axis-markers" data-slug="coupled-sparks-fast-diffusion" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap"></span>
     
     <span class="study-dl study-export-wrap" style="position:relative; display:inline-flex; align-self:center">
@@ -1433,6 +1437,8 @@ At t = 1, 2, 3 s the comparison uses:
         
         <span class="muted" style="font-size:0.78em">requires: <code>calcium-sparks-test2</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="cosim-matches-well-mixed-means" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Max over t ∈ {1, 2, 3} s and over {U, n} of |z| of the co-simulation mean vs the exact well-mixed process.</div>
       
@@ -1483,6 +1489,8 @@ cites:   ["schaff2016hybrid"]</pre>
         
         <span class="muted" style="font-size:0.78em">requires: <code>calcium-sparks-test2</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="native-matches-well-mixed-means" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Max |z| of the native VCell hybrid mean vs the exact well-mixed process.</div>
       
@@ -1533,6 +1541,8 @@ cites:   ["schaff2016hybrid"]</pre>
         
         <span class="muted" style="font-size:0.78em">requires: <code>calcium-sparks-test2</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="cosim-channel-distribution-l2" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Max over t of the L2 distance between the P(n, t) histograms of the co-simulation and the reference.</div>
       
@@ -1583,6 +1593,8 @@ cites:   ["schaff2016hybrid"]</pre>
         
         <span class="muted" style="font-size:0.78em">requires: <code>calcium-sparks-test2</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="native-channel-distribution-l2" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Max over t of the L2 distance between the P(n, t) histograms of native VCell and the reference.</div>
       
@@ -1633,6 +1645,8 @@ cites:   ["schaff2016hybrid"]</pre>
         
         <span class="muted" style="font-size:0.78em">requires: <code>calcium-sparks-test2</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="solvers-agree" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Min KS p-value over t and {U, n}, co-simulation vs native.</div>
       
@@ -1662,6 +1676,28 @@ cites:   ["schaff2016hybrid"]</pre>
     
   </ul>
   
+
+  
+  <div id="study-behavior-test-authoring" style="margin-top:14px">
+    <h3 class="overview-label" style="font-size:0.95em">Declare a behavior test</h3>
+    <form class="study-behavior-test-add-form" onsubmit="return _submitStudyBehaviorTestAdd(this)" style="display:flex;flex-direction:column;gap:8px;max-width:680px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:0.78em;color:#475569;flex:1;min-width:220px">Test name<br>
+          <input name="name" required placeholder="e.g. daughters-hydrated"
+                 style="width:100%;font-size:0.82em;padding:3px 6px"></label>
+        <label style="font-size:0.78em;color:#475569">Classification<br>
+          <select name="classification" style="font-size:0.82em;padding:3px 6px">
+            <option value="primary">primary</option>
+            <option value="secondary">secondary</option>
+          </select></label>
+      </div>
+      <textarea name="description" rows="2"
+                placeholder="What behavior do you expect? (the test's intent — the measure is added later via /tests)"
+                style="font-size:0.9em;padding:6px 8px;resize:vertical"></textarea>
+      <div><button type="submit" class="action-btn" style="font-size:0.82em">+ Declare a behavior test</button></div>
+    </form>
+    <div class="study-behavior-test-add-status muted" style="font-size:0.8em;margin-top:4px"></div>
+  </div>
   </div>
   </div>
 
@@ -1992,7 +2028,7 @@ Larger ensembles, or a D → ∞ check, would settle it (follow-up).</p>
 </section>
 
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-pde-particle", basePath: "/viva-pde-particle/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-pde-particle/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-pde-particle", "repo_url": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58f620ae43b7781c98cdb7e0f00d6e73fddbd720", "commit_url": "https://github.com/vivarium-collective/viva-pde-particle/commit/58f620ae43b7781c98cdb7e0f00d6e73fddbd720", "branch": "main", "lockfile": "uv.lock@6aff2ffe840a", "generated_at": "2026-12-11 16:28 UTC"} };</script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-pde-particle", basePath: "/viva-pde-particle/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-pde-particle/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-pde-particle", "repo_url": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58637316fcd471e5e99a30376b0f708a39d77eee", "commit_url": "https://github.com/vivarium-collective/viva-pde-particle/commit/58637316fcd471e5e99a30376b0f708a39d77eee", "branch": "main", "lockfile": "uv.lock@9781c533710f", "generated_at": "2026-12-13 03:41 UTC"} };</script>
 <script src="/viva-pde-particle/workbench/assets/data-source.js"></script>
 <script src="/viva-pde-particle/workbench/assets/backend-features.js"></script>
 <script src="/viva-pde-particle/workbench/assets/rerun-link.js"></script>

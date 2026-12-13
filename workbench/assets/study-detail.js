@@ -696,6 +696,36 @@
   window.__fitFigureFrame = _fitFigureFrame;
   var _FIGURE_IFRAME_ONLOAD = "window.__fitFigureFrame&&window.__fitFigureFrame(this)";
 
+  // Render the declared (study.yaml `visualizations:`) charts, optionally
+  // grouped under collapsible headers when entries carry a `group:` field
+  // (#1674). A study that uses no groups is byte-identical to the old flat
+  // list; charts without a group render flat (before any group sections),
+  // exactly as before. Groups appear in first-appearance order.
+  function _renderDeclaredCharts(declared) {
+    var anyGroup = declared.some(function (c) {
+      return c.group != null && String(c.group).trim() !== '';
+    });
+    if (!anyGroup) return declared.map(_renderChartCard).join('');
+    var ungrouped = [], order = [], buckets = {};
+    declared.forEach(function (c) {
+      var g = (c.group != null) ? String(c.group).trim() : '';
+      if (!g) { ungrouped.push(c); return; }
+      if (!buckets[g]) { buckets[g] = []; order.push(g); }
+      buckets[g].push(c);
+    });
+    var html = ungrouped.length ? ungrouped.map(_renderChartCard).join('') : '';
+    html += order.map(function (g) {
+      return '<details class="rawgroup viz-group" open style="margin:12px 0">' +
+        '<summary style="cursor:pointer;font-weight:600;padding:4px 0">' +
+        escapeHtmlForTests(g) +
+        ' <span class="muted" style="font-weight:400;font-size:0.85em">(' +
+        buckets[g].length + ')</span></summary>' +
+        '<div class="viz-group-body">' + buckets[g].map(_renderChartCard).join('') +
+        '</div></details>';
+    }).join('');
+    return html;
+  }
+
   function _renderChartCard(c) {
     // c.svg=inline svg; c.img=data-URI <img>; a declared threejs:/html: figure
     // carries c.iframe_url (live) OR c.srcdoc (self-contained, static publish —
@@ -777,7 +807,15 @@
   };
   window._vivStudyFiguresOpen = function (ev, slug) {
     if (ev && ev.stopPropagation) ev.stopPropagation(); _hideStudyExportMenu();
-    if (typeof window._setStudyTab === 'function') window._setStudyTab('visualize');
+    // Mirror the investigation "Figures → Open in browser": open a self-contained
+    // figure gallery in a NEW TAB (data:-URI figures live; the extracted gallery
+    // in a snapshot), rather than only flipping the in-page Visualizations tab.
+    var c = window.__DASH_CONFIG__ || {};
+    var base = c.basePath || '';
+    var url = (c.mode === 'snapshot')
+      ? base + '/figures/studies/' + encodeURIComponent(slug) + '/index.html'
+      : (window.__BASE_PATH__ || '') + '/api/study/' + encodeURIComponent(slug) + '/figures.html';
+    window.open(url, '_blank', 'noopener');
   };
 
   window._vivStudyFiguresFromCard = function (ev, slug) {
@@ -2499,7 +2537,7 @@
         var stat = figs.filter(function(c) { return c.source === 'static'; });
         var html = '';
         if (declared.length) {
-          html += declared.map(_renderChartCard).join('');
+          html += _renderDeclaredCharts(declared);
         }
         if (stat.length) {
           if (declared.length) {
@@ -2799,6 +2837,24 @@
     return false;
   }
   window._submitStudyFindingAdd = _submitStudyFindingAdd;
+
+  function _submitStudyBehaviorTestAdd(form) {
+    var status = form.parentNode.querySelector('.study-behavior-test-add-status');
+    var name = (form.name && form.name.value || '').trim();
+    var classification = (form.classification && form.classification.value || 'primary').trim();
+    var description = (form.description && form.description.value || '').trim();
+    if (!name) { if (status) status.textContent = 'Test name required.'; return false; }
+    if (status) status.textContent = 'Declaring…';
+    api('POST', '/api/study-behavior-test-add',
+        {study: studyName(), name: name, classification: classification, description: description})
+      .then(function (r) {
+        if (r.status === 200) { location.reload(); return; }
+        if (status) status.textContent = 'Error: ' + (r.body && r.body.error || r.status);
+      })
+      .catch(function (err) { if (status) status.textContent = 'Error: ' + (err.body && err.body.error || err.status); });
+    return false;
+  }
+  window._submitStudyBehaviorTestAdd = _submitStudyBehaviorTestAdd;
 
   // --- Analyses (Model tab) ---
   // Reuses /api/study-set-analyses (lib.metadata_mutations.set_investigation_analyses,
@@ -3588,6 +3644,15 @@
     var name = btn.dataset.name;
     if (!confirm('Delete intervention “' + name + '”?')) return;
     api('POST', '/api/study-intervention-delete', {study: studyName(), name: name})
+      .then(function (r) {
+        if (r.status === 200) location.reload();
+        else alert('Error: ' + (r.body && r.body.error || r.status));
+      });
+  });
+  bindAll('.study-behavior-test-del', function(btn) {
+    var name = btn.dataset.name;
+    if (!confirm('Delete behavior test “' + name + '”? (its grading, if any, is removed too)')) return;
+    api('POST', '/api/study-behavior-test-delete', {study: studyName(), name: name})
       .then(function (r) {
         if (r.status === 200) location.reload();
         else alert('Error: ' + (r.body && r.body.error || r.status));
@@ -6116,6 +6181,19 @@
       var _ev = new URLSearchParams(window.location.search).get('ev');
       if (_ev) _gotoEvidence(_ev);
     } catch (_e2) { /* ignore */ }
+    // Embedded in the Study tab? Reveal the inline "← Back" in the header and
+    // wire it to the parent panel's studies list (same-origin iframe, so
+    // window.parent.StudyPanel is reachable). Hidden on a standalone page.
+    try {
+      var _bk = document.getElementById('study-back-embed');
+      if (_bk && window.parent && window.parent !== window &&
+          window.parent.StudyPanel && typeof window.parent.StudyPanel.backToList === 'function') {
+        _bk.style.display = 'inline-flex';
+        _bk.addEventListener('click', function () {
+          try { window.parent.StudyPanel.backToList(); } catch (e) { /* ignore */ }
+        });
+      }
+    } catch (_e3) { /* cross-origin / no parent — leave Back hidden */ }
   }
 
   // ── item 69 — baseline composite select: populate from the live registry,

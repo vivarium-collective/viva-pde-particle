@@ -1,1 +1,1 @@
-{"repo": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58f620ae43b7781c98cdb7e0f00d6e73fddbd720", "branch": "main", "workspace": "pde-particle", "lockfile": "uv.lock@6aff2ffe840a", "results": {"runs": []}, "simulator_id": null}
+{"repo": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58637316fcd471e5e99a30376b0f708a39d77eee", "branch": "main", "workspace": "pde-particle", "lockfile": "uv.lock@9781c533710f", "results": {"runs": []}, "simulator_id": null}

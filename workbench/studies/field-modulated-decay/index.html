@@ -22,6 +22,10 @@
 <header class="study-header">
   
   <div class="study-head-bar">
+    
+    <button type="button" id="study-back-embed" class="btn-mini" title="Back to all studies"
+            aria-label="Back to all studies"
+            style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; Back</button>
     <span id="study-axis-markers" data-slug="field-modulated-decay" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap"></span>
     
     <span class="study-dl study-export-wrap" style="position:relative; display:inline-flex; align-self:center">
@@ -1359,6 +1363,8 @@ alone (relative L2 over the grid, and total A).
         
         <span class="muted" style="font-size:0.78em">requires: <code>field-modulated-decay-baseline</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="survival-follows-local-field" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Max |z| over x-columns of survivors vs N0·exp(-k·B_col·t) (static B, immobile A).</div>
       
@@ -1408,6 +1414,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "Smoldyn\u002
         
         <span class="muted" style="font-size:0.78em">requires: <code>field-modulated-decay-baseline</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="no-decay-where-field-is-zero" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Molecules lost from the B = 0 column.</div>
       
@@ -1457,6 +1465,8 @@ pass_if: {"op": "==", "provenance": {"kind": "theory", "note": "Rate k\u00b70 = 
         
         <span class="muted" style="font-size:0.78em">requires: <code>continuum-limit</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="approaches-continuum-limit" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Relative L2 error of the ensemble-mean A (µM) vs the continuum FV solution at t = 1 s.</div>
       
@@ -1506,6 +1516,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "Per-node sam
         
         <span class="muted" style="font-size:0.78em">requires: <code>continuum-limit</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="total-matches-continuum" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Relative error of the ensemble-mean total A vs the continuum total at t = 1 s.</div>
       
@@ -1555,6 +1567,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "160,000 tota
         
         <span class="muted" style="font-size:0.78em">requires: <code>native-vcell-slab</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="native-vcell-follows-local-field" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Native VCell hybrid, static B (slab, 8 seeds); max |z| over x-columns of survivors vs N0·exp(-k·B·t).</div>
       
@@ -1604,6 +1618,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "Same exact e
         
         <span class="muted" style="font-size:0.78em">requires: <code>native-vcell-slab</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="cosim-matches-native-static" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Two-sample max |z| over x-columns of per-run survival fractions, co-simulation vs native VCell (static B).</div>
       
@@ -1653,6 +1669,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "Equal expect
         
         <span class="muted" style="font-size:0.78em">requires: <code>native-vcell-slab</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="cosim-matches-native-diffusing" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Two-sample max |z| over x-columns of the final A profile, co-simulation vs native VCell (diffusing A and B).</div>
       
@@ -1702,6 +1720,8 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "Same model, 
         
         <span class="muted" style="font-size:0.78em">requires: <code>native-vcell-slab</code></span>
         
+        
+        <button type="button" class="action-btn study-behavior-test-del" data-name="cosim-matches-native-total" title="Delete this behavior test" style="margin-left:auto;font-size:0.72em;line-height:1;padding:2px 6px">✕</button>
       </div>
       <div style="margin-top: 6px; font-size: 0.95em;">Relative difference of mean total survival, co-simulation vs native VCell (diffusing A and B).</div>
       
@@ -1730,6 +1750,28 @@ pass_if: {"op": "\u003c", "provenance": {"kind": "theory", "note": "160,000 mole
     
   </ul>
   
+
+  
+  <div id="study-behavior-test-authoring" style="margin-top:14px">
+    <h3 class="overview-label" style="font-size:0.95em">Declare a behavior test</h3>
+    <form class="study-behavior-test-add-form" onsubmit="return _submitStudyBehaviorTestAdd(this)" style="display:flex;flex-direction:column;gap:8px;max-width:680px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:0.78em;color:#475569;flex:1;min-width:220px">Test name<br>
+          <input name="name" required placeholder="e.g. daughters-hydrated"
+                 style="width:100%;font-size:0.82em;padding:3px 6px"></label>
+        <label style="font-size:0.78em;color:#475569">Classification<br>
+          <select name="classification" style="font-size:0.82em;padding:3px 6px">
+            <option value="primary">primary</option>
+            <option value="secondary">secondary</option>
+          </select></label>
+      </div>
+      <textarea name="description" rows="2"
+                placeholder="What behavior do you expect? (the test's intent — the measure is added later via /tests)"
+                style="font-size:0.9em;padding:6px 8px;resize:vertical"></textarea>
+      <div><button type="submit" class="action-btn" style="font-size:0.82em">+ Declare a behavior test</button></div>
+    </form>
+    <div class="study-behavior-test-add-status muted" style="font-size:0.8em;margin-top:4px"></div>
+  </div>
   </div>
   </div>
 
@@ -2095,7 +2137,7 @@ The two implementations are statistically indistinguishable on this model.</li>
 </section>
 
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-pde-particle", basePath: "/viva-pde-particle/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-pde-particle/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-pde-particle", "repo_url": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58f620ae43b7781c98cdb7e0f00d6e73fddbd720", "commit_url": "https://github.com/vivarium-collective/viva-pde-particle/commit/58f620ae43b7781c98cdb7e0f00d6e73fddbd720", "branch": "main", "lockfile": "uv.lock@6aff2ffe840a", "generated_at": "2026-12-11 16:28 UTC"} };</script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-pde-particle", basePath: "/viva-pde-particle/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-pde-particle/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-pde-particle", "repo_url": "https://github.com/vivarium-collective/viva-pde-particle", "commit": "58637316fcd471e5e99a30376b0f708a39d77eee", "commit_url": "https://github.com/vivarium-collective/viva-pde-particle/commit/58637316fcd471e5e99a30376b0f708a39d77eee", "branch": "main", "lockfile": "uv.lock@9781c533710f", "generated_at": "2026-12-13 03:41 UTC"} };</script>
 <script src="/viva-pde-particle/workbench/assets/data-source.js"></script>
 <script src="/viva-pde-particle/workbench/assets/backend-features.js"></script>
 <script src="/viva-pde-particle/workbench/assets/rerun-link.js"></script>
