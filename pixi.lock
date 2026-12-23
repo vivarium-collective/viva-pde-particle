@@ -415,12 +415,13 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.5.7-pyhd8ed1ab_0.conda
       - pypi: ./
+      - pypi: direct+https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl
       - pypi: git+https://github.com/virtualcell/vcell-fenics.git?rev=4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17#4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17
       - pypi: git+https://github.com/vivarium-collective/investigation-contracts.git?rev=65c793fd231d952e49a9cfe4244797dadde1bedc#65c793fd231d952e49a9cfe4244797dadde1bedc
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: https://files.pythonhosted.org/packages/01/4f/83454fafd628e1e7e1726d74e44fb2332be5969d04c6182ca1fecb6c580e/filelock-4.0.9-py3-none-any.whl
@@ -445,7 +446,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/6d/c6/6b726ddf4c3ac5a123f285c3650fa8268902c28ea541a0282867f1336e65/zarr-3.3.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/71/cc/18245721fa7747065ab478316c7fea7c74777d07f37ae60db2e84f8172e8/beartype-0.22.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/73/ca/b784745f189a12ccef60517c0c8526d579b40f35da4463c30c07a4677366/numcodecs-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/7a/76/311f70d5b01b2c70ebf9924f188c666fb6343b885c5107c329c6650afb60/smoldyn-2.76-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7b/55/e5326141505c5d5e34c5e0935d2908a74e4561eca44108fbfb9c13d2911a/isoduration-20.11.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7e/71/44ce230e1b7fadd372515a97e32a83011f906ddded8d03e3c6aafbdedbb7/rfc3987_syntax-1.1.0-py3-none-any.whl
@@ -822,7 +822,7 @@ environments:
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: https://files.pythonhosted.org/packages/01/4f/83454fafd628e1e7e1726d74e44fb2332be5969d04c6182ca1fecb6c580e/filelock-4.0.9-py3-none-any.whl
@@ -1275,12 +1275,13 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.5.7-pyhd8ed1ab_0.conda
       - pypi: ./
+      - pypi: direct+https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl
       - pypi: git+https://github.com/virtualcell/vcell-fenics.git?rev=4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17#4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17
       - pypi: git+https://github.com/vivarium-collective/investigation-contracts.git?rev=65c793fd231d952e49a9cfe4244797dadde1bedc#65c793fd231d952e49a9cfe4244797dadde1bedc
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: git+https://github.com/vivarium-collective/vivarium-workbench.git?branch=main#0e4e79fbb087806b5e7db2d851ea6d754851f587
@@ -1320,7 +1321,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/73/ca/b784745f189a12ccef60517c0c8526d579b40f35da4463c30c07a4677366/numcodecs-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/74/e4/7e88c40e9f61888e12dac0de41a5fddc2bcd1c3992d9b28e17d915cce0df/boto3-1.43.108-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7a/0b/4670b7e23914b5cc357be5ca45fae503b57d98ecff4b3eabea70412809fd/botocore-1.43.108-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/7a/76/311f70d5b01b2c70ebf9924f188c666fb6343b885c5107c329c6650afb60/smoldyn-2.76-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7b/55/e5326141505c5d5e34c5e0935d2908a74e4561eca44108fbfb9c13d2911a/isoduration-20.11.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7e/71/44ce230e1b7fadd372515a97e32a83011f906ddded8d03e3c6aafbdedbb7/rfc3987_syntax-1.1.0-py3-none-any.whl
@@ -1704,7 +1704,7 @@ environments:
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: git+https://github.com/vivarium-collective/vivarium-workbench.git?branch=main#0e4e79fbb087806b5e7db2d851ea6d754851f587
@@ -2180,12 +2180,13 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/wslink-2.5.7-pyhd8ed1ab_0.conda
       - pypi: ../pyvcell
       - pypi: ./
+      - pypi: direct+https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl
       - pypi: git+https://github.com/virtualcell/vcell-fenics.git?rev=4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17#4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17
       - pypi: git+https://github.com/vivarium-collective/investigation-contracts.git?rev=65c793fd231d952e49a9cfe4244797dadde1bedc#65c793fd231d952e49a9cfe4244797dadde1bedc
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: git+https://github.com/vivarium-collective/vivarium-workbench.git?branch=main#0e4e79fbb087806b5e7db2d851ea6d754851f587
@@ -2224,7 +2225,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/73/ca/b784745f189a12ccef60517c0c8526d579b40f35da4463c30c07a4677366/numcodecs-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/74/e4/7e88c40e9f61888e12dac0de41a5fddc2bcd1c3992d9b28e17d915cce0df/boto3-1.43.108-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7a/0b/4670b7e23914b5cc357be5ca45fae503b57d98ecff4b3eabea70412809fd/botocore-1.43.108-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/7a/76/311f70d5b01b2c70ebf9924f188c666fb6343b885c5107c329c6650afb60/smoldyn-2.76-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7b/55/e5326141505c5d5e34c5e0935d2908a74e4561eca44108fbfb9c13d2911a/isoduration-20.11.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7e/71/44ce230e1b7fadd372515a97e32a83011f906ddded8d03e3c6aafbdedbb7/rfc3987_syntax-1.1.0-py3-none-any.whl
@@ -2609,7 +2609,7 @@ environments:
       - pypi: git+https://github.com/vivarium-collective/viva-basic-processes.git?branch=main#3f7d64ee06337c8887d8db6d47b0bdfc6dea0093
       - pypi: git+https://github.com/vivarium-collective/viva-fenics.git?branch=main#db0c1b99698baeb043c585d638ebf7d549d29c3f
       - pypi: git+https://github.com/vivarium-collective/viva-marketplace.git?branch=main#4157fb72c25e6070923c791e22af47fe3ca46f47
-      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+      - pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
       - pypi: git+https://github.com/vivarium-collective/viva-superpowers.git?branch=main#dcec4c69c301e07acfd383d7fbfb08f5ca20e840
       - pypi: git+https://github.com/vivarium-collective/viva-workspace.git?branch=main#248eb235dff283a40dec18cbe4957b8cbb717fe1
       - pypi: git+https://github.com/vivarium-collective/vivarium-workbench.git?branch=main#0e4e79fbb087806b5e7db2d851ea6d754851f587
@@ -13846,13 +13846,29 @@ packages:
   - numpy
   - scipy
   - viva-smoldyn @ git+https://github.com/vivarium-collective/viva-smoldyn.git@main
-  - viva-fenics @ git+https://github.com/vivarium-collective/viva-fenics.git@main
+  - viva-fenics @ git+https://github.com/vivarium-collective/viva-fenics.git@main ; python_full_version >= '3.12'
   - vivarium-workbench @ git+https://github.com/vivarium-collective/vivarium-workbench.git@main ; extra == 'workbench'
   - pytest>=7.4 ; extra == 'dev'
   - viva-pde-particle[workbench] ; extra == 'dev'
   - pyvcell[solver,native]>=0.3.3 ; python_full_version >= '3.12' and extra == 'reference'
   - libvcell>=0.0.19 ; python_full_version >= '3.12' and extra == 'reference'
   requires_python: '>=3.11'
+- pypi: direct+https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl
+  name: smoldyn
+  version: 2.76.dev0+vcell.e86d552
+  requires_dist:
+  - mypy ; extra == 'dev'
+  - numpy ; extra == 'dev'
+  - matplotlib ; extra == 'dev'
+  - pyflakes ; extra == 'dev'
+  - black ; extra == 'dev'
+  - flaky ; extra == 'dev'
+  - biosimulators-utils[logging,smoldyn]>=0.1.188 ; extra == 'biosimulators'
+  - pandas ; extra == 'biosimulators'
+  - biosimulators-simularium>=0.6 ; extra == 'biosimulators'
+  - flake8 ; extra == 'biosimulators-dev'
+  - python-dateutil ; extra == 'biosimulators-tests'
+  requires_python: '>=3.10'
 - pypi: git+https://github.com/virtualcell/vcell-fenics.git?rev=4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17#4dab281e1ed3f7c2b2bb60c6c2d1a8ccb251ca17
   name: vcell-fenics
   version: 0.1.1
@@ -13899,14 +13915,15 @@ packages:
   name: viva-catalog
   version: 0.1.0
   requires_python: '>=3.9'
-- pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#a41faf02ec72d597e72a5b306e98568b69f1bede
+- pypi: git+https://github.com/vivarium-collective/viva-smoldyn.git?branch=main#9046e507b405ded3b4b50f31128627a356671f48
   name: viva-smoldyn
   version: 0.3.0
   requires_dist:
   - process-bigraph>=1.8.5
   - bigraph-schema
   - viva-emitters>=0.4.2
-  - smoldyn
+  - smoldyn @ https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl ; python_full_version == '3.12.*' and platform_machine == 'x86_64' and sys_platform == 'linux'
+  - smoldyn ; python_full_version != '3.12.*' or platform_machine != 'x86_64' or sys_platform != 'linux'
   - numpy
   - pyyaml
   - viva-superpowers ; extra == 'dashboard'
@@ -14845,23 +14862,6 @@ packages:
   - python-dateutil>=2.1,<3.0.0
   - urllib3>=1.25.4,!=2.2.0,<3
   - awscrt==0.36.0 ; extra == 'crt'
-  requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/7a/76/311f70d5b01b2c70ebf9924f188c666fb6343b885c5107c329c6650afb60/smoldyn-2.76-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  name: smoldyn
-  version: '2.76'
-  sha256: c268584a3a01909e700c44a1b3567a6aa7616cc1488be071856f1326a11302ec
-  requires_dist:
-  - mypy ; extra == 'dev'
-  - numpy ; extra == 'dev'
-  - matplotlib ; extra == 'dev'
-  - pyflakes ; extra == 'dev'
-  - black ; extra == 'dev'
-  - flaky ; extra == 'dev'
-  - biosimulators-utils[logging,smoldyn]>=0.1.188 ; extra == 'biosimulators'
-  - pandas ; extra == 'biosimulators'
-  - biosimulators-simularium>=0.6 ; extra == 'biosimulators'
-  - flake8 ; extra == 'biosimulators-dev'
-  - python-dateutil ; extra == 'biosimulators-tests'
   requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl
   name: rfc3339-validator

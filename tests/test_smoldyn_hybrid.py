@@ -15,11 +15,14 @@ import textwrap
 import numpy as np
 import pytest
 
-smoldyn = pytest.importorskip("smoldyn")
-_smoldyn = smoldyn._smoldyn
-if not hasattr(_smoldyn, "HybridGrid"):
+import viva_smoldyn  # noqa: E402
+
+if not viva_smoldyn.hybrid_available():
     pytest.skip("Smoldyn built without the hybrid extensions", allow_module_level=True)
-from smoldyn._smoldyn import HybridGrid, MolecState  # noqa: E402
+import smoldyn._smoldyn as _smoldyn  # noqa: E402
+from smoldyn._smoldyn import MolecState  # noqa: E402
+
+HybridGrid = viva_smoldyn.HybridGrid
 
 
 # ---------------------------------------------------------------- grid geometry

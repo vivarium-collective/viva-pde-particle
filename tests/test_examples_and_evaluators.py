@@ -28,8 +28,7 @@ def test_field_modulated_decay_document_shape():
     assert doc["particle_counts"]["A"].sum() == 100
 
 
-def test_generator_document_runs():
-    pytest.importorskip("smoldyn")
+def test_generator_document_runs(hybrid_smoldyn):
     from process_bigraph import Composite
 
     from viva_pde_particle.core import build_core

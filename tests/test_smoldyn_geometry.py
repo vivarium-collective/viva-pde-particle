@@ -51,6 +51,7 @@ def test_derived_pieces_are_consistent_with_the_realization(dumbbell):
 
 def _create(dumbbell, geom, k=100.0, t=1.0, seed=11):
     import smoldyn._smoldyn as sm
+    import viva_smoldyn
 
     from viva_pde_particle.model.smoldyn_config import write_smoldyn_config
 
@@ -62,15 +63,14 @@ def _create(dumbbell, geom, k=100.0, t=1.0, seed=11):
         path = os.path.join(td, "model.txt")
         with open(path, "w") as f:
             f.write(text)
-        hg = sm.HybridGrid(list(GRID.origin), list(GRID.size), list(GRID.num))
+        hg = viva_smoldyn.HybridGrid(list(GRID.origin), list(GRID.size), list(GRID.num))
         sim = sm.Simulation(path, "q", hg)
         hg.setField("B", np.ones(GRID.shape))
         sim.runUntil(t - 0.005, 0.01, False)
         return np.array(sim.getMoleculePositions("A"))
 
 
-def test_creation_fills_a_non_convex_compartment_with_several_points(dumbbell):
-    pytest.importorskip("smoldyn")
+def test_creation_fills_a_non_convex_compartment_with_several_points(dumbbell, hybrid_smoldyn):
     expected = 100.0 * dumbbell.volume("cell")
     pos = _create(dumbbell, smoldyn_geometry(dumbbell, "cell", GRID))
     assert abs(len(pos) - expected) < 4 * np.sqrt(expected), (len(pos), expected)

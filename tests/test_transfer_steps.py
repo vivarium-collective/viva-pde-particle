@@ -29,8 +29,7 @@ def test_pde_engine_has_no_particle_ports():
     assert proc.external_species == ["A"]  # inferred: read in a term, not evolved here
 
 
-def test_composite_wires_the_step_and_keeps_it_current():
-    pytest.importorskip("smoldyn")
+def test_composite_wires_the_step_and_keeps_it_current(hybrid_smoldyn):
     from viva_pde_particle.composites.hybrid import build_hybrid_document
     from viva_pde_particle.core import build_core
 
@@ -46,8 +45,7 @@ def test_composite_wires_the_step_and_keeps_it_current():
     np.testing.assert_array_equal(np.asarray(sim.state["particle_conc"]["A"]), model.grid.counts_to_uM(counts))
 
 
-def test_mesh_composite_samples_fields_with_the_step():
-    pytest.importorskip("smoldyn")
+def test_mesh_composite_samples_fields_with_the_step(hybrid_smoldyn):
     pytest.importorskip("dolfinx")
     from viva_pde_particle.composites.hybrid import build_mesh_hybrid_document
     from viva_pde_particle.core import build_core

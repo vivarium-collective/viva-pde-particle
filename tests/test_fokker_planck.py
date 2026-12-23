@@ -63,9 +63,8 @@ def test_finite_diffusion_ranges_and_means():
     assert 0 < mean[1] < mean[0] < reach[0]
 
 
-def test_channel_model_equal_volumes_feed_node_zero_a_over_dx():
+def test_channel_model_equal_volumes_feed_node_zero_a_over_dx(hybrid_smoldyn):
     """element_volumes gives node 0 a full Δx in the PDE and the adapter: an open channel adds a/Δx per τ."""
-    pytest.importorskip("smoldyn")
     from process_bigraph import Composite
 
     from viva_pde_particle.benchmarks.fokker_planck import channel_model
