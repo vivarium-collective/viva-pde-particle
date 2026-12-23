@@ -9,8 +9,9 @@ import math
 import numpy as np
 import pytest
 
-smoldyn = pytest.importorskip("smoldyn")
-if not hasattr(smoldyn._smoldyn, "HybridGrid"):
+import viva_smoldyn
+
+if not viva_smoldyn.hybrid_available():
     pytest.skip("Smoldyn built without the hybrid extensions", allow_module_level=True)
 
 from viva_pde_particle.composites import run_hybrid  # noqa: E402

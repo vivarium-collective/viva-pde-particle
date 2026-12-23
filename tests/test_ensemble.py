@@ -96,9 +96,8 @@ def test_runner_runs_an_omex_and_writes_emitter_results(tmp_path):
     assert seeds == [4, 5, 6] and values == [[2.0, 16.0], [2.5, 25.0], [3.0, 36.0]]
 
 
-def test_c3_trial_through_the_runner(tmp_path):
+def test_c3_trial_through_the_runner(tmp_path, hybrid_smoldyn):
     """A real co-simulation trial function (Test 4, short) run as a document."""
-    pytest.importorskip("smoldyn")
     doc = ensemble_document("viva_pde_particle.benchmarks.fokker_planck:trial_rho",
                             {"test": "test4", "tau": 0.05, "dtau": 1e-3}, 1, 2, workers=1)
     pbg = tmp_path / "experiment.pbg"
