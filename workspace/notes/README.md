@@ -11,7 +11,7 @@ agent-written field notes** about the work happening in this workspace.
   particular flow actually played out, contrasted with how the docs say
   it should.
 - `notes/agent-notes/<date>-<agent>.md` — transcripts or summaries from
-  background agents (e.g., a long-running investigation Claude) that
+  background agents (e.g., a long-running investigation agent) that
   capture decisions and observations the agent made.
 - `notes/decisions/<id>-<short>.md` — one-shot architecture or scoping
   decisions, recorded as ADR-style entries.
